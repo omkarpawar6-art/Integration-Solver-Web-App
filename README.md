@@ -1,74 +1,59 @@
-# Integration Solver Web App
+# Integra — Integration Solver Web App
 
-A modern web application for solving mathematical integrals with an interactive user interface. Built with React, Express, TypeScript, and powered by Nerdamer for symbolic mathematics.
+A full-stack web application for solving **definite** and **indefinite** mathematical integrals using symbolic computation. Built with React, TypeScript, Express, Nerdamer, KaTeX, and PostgreSQL (Drizzle ORM).
+
+![Integra — Symbolic Integration Solver Preview](docs/preview.png)
+
+> *UI preview mockup illustrating an indefinite integral calculation in Integra. Try the live app on [Replit](https://replit.com/@omkarsachinpawa/Integral-Solver).*
 
 ## Features
 
-- 🧮 **Integral Solver** - Compute integrals with symbolic mathematics
-- 🎨 **Modern UI** - Built with React and Radix UI components
-- 📊 **Responsive Design** - Tailwind CSS for beautiful, responsive layouts
-- 🔐 **Authentication** - User session management with Passport.js
-- 💾 **Database Support** - PostgreSQL with Drizzle ORM
-- 🌙 **Dark Mode** - Theme switching with next-themes
-- ✨ **Smooth Animations** - Framer Motion for polished interactions
-- 📱 **Mobile Friendly** - Fully responsive design
-- 🔄 **Real-time Updates** - WebSocket support
+- **Symbolic Integration Engine** — Computes antiderivatives (indefinite) and definite integrals using [Nerdamer](https://nerdamer.com/) (`Calculus`, `Algebra`, `Solve`, and `Extra` modules).
+- **Symbolic Bounds Support** — Supports symbolic integration limits such as `pi` for definite integrals.
+- **Crisp Math Typesetting** — Renders results and history entries in LaTeX using [KaTeX](https://katex.org/).
+- **Quick Presets** — One-click starter expressions (`x^2`, `sin(x)`, `1/x`, `e^x`).
+- **Calculation History** — Stores the 50 most recent calculations in PostgreSQL with Drizzle ORM, with a confirmation dialog to clear history.
+- **End-to-End Validation** — Shared Zod schemas and route definitions across frontend and backend (`shared/schema.ts` and `shared/routes.ts`).
+- **Modern Responsive UI** — Built with React, Tailwind CSS, Radix UI primitives, and Framer Motion animations.
 
 ## Tech Stack
 
-### Frontend
-- **React** 18.3.1 - UI library
-- **TypeScript** 5.6.3 - Type safety
-- **Vite** 7.3.0 - Build tool
-- **Tailwind CSS** 3.4.17 - Styling
-- **Radix UI** - Accessible component library
-- **React Hook Form** - Form state management
-- **TanStack React Query** - Data fetching and caching
-- **Wouter** - Client-side routing
-- **Framer Motion** - Animation library
-
-### Backend
-- **Express** 4.21.2 - Web framework
-- **Node.js** - Runtime
-- **Passport.js** - Authentication
-- **Express Session** - Session management
-
-### Database & ORM
-- **PostgreSQL** - Database
-- **Drizzle ORM** 0.39.3 - Type-safe database access
-- **Drizzle Kit** - Schema management
-
-### Mathematics
-- **Nerdamer** 1.1.13 - Symbolic mathematics and integral solving
-- **KaTeX** 0.16.27 - Math formula rendering
-
-### Additional Libraries
-- **ws** 8.18.0 - WebSocket support
-- **date-fns** 3.6.0 - Date utilities
-- **zod** 3.24.2 - Schema validation
-- **Recharts** 2.15.2 - Charts and data visualization
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Radix UI, Wouter, React Hook Form, TanStack Query, Framer Motion, KaTeX
+- **Backend:** Node.js, Express, TypeScript, Zod, Nerdamer
+- **Database:** PostgreSQL with Drizzle ORM (`drizzle-kit` for schema push)
 
 ## Project Structure
 
-```
+```text
 Integration-Solver-Web-App/
-├── client/              # React frontend application
-├── server/              # Express backend server
-├── shared/              # Shared types and utilities
-├── script/              # Build scripts
-├── package.json         # Project dependencies
-├── vite.config.ts       # Vite configuration
-├── tailwind.config.ts   # Tailwind CSS configuration
-├── tsconfig.json        # TypeScript configuration
-└── drizzle.config.ts    # Database configuration
+├── client/
+│   ├── public/          # Static assets (favicon)
+│   └── src/
+│       ├── components/  # Layout, MathRenderer, Radix UI primitives
+│       ├── hooks/       # React Query hooks (use-integration, toast, mobile)
+│       └── pages/       # Calculator and History pages
+├── server/
+│   ├── db.ts            # PostgreSQL pool and Drizzle setup
+│   ├── index.ts         # Express server entry (serves API + client on port 5000)
+│   ├── routes.ts        # /api/integrate and /api/history handlers
+│   ├── storage.ts       # DatabaseStorage implementation
+│   └── vite.ts          # Vite dev middleware setup
+├── shared/
+│   ├── routes.ts        # Shared API route definitions and Zod contracts
+│   └── schema.ts        # Drizzle PostgreSQL schema (calculations table)
+├── docs/
+│   └── preview.png      # Preview banner image
+└── script/
+    └── build.ts         # Production build script
 ```
 
 ## Getting Started
 
 ### Prerequisites
+
 - Node.js (v18+)
 - PostgreSQL database
-- npm or yarn
+- npm
 
 ### Installation
 
@@ -83,115 +68,90 @@ Integration-Solver-Web-App/
    npm install
    ```
 
-3. **Environment Setup**
-   Create a `.env` file in the root directory with the following variables:
-   ```
-   DATABASE_URL=postgresql://user:password@localhost:5432/integral_solver
-   NODE_ENV=development
+3. **Configure environment variables**
+   Set `DATABASE_URL` to your PostgreSQL connection string (for example, in a `.env` file loaded into your environment):
+   ```bash
+   export DATABASE_URL="postgresql://user:password@localhost:5432/integral_solver"
    ```
 
-4. **Database Setup**
+4. **Push the database schema**
    ```bash
    npm run db:push
    ```
 
-### Development
-
-Start the development server:
-```bash
-npm run dev
-```
-
-The application will be available at `http://localhost:5173` (frontend) and backend API at `http://localhost:3000`.
-
-### Build
-
-Build the project for production:
-```bash
-npm run build
-```
-
-### Production
-
-Start the production server:
-```bash
-npm start
-```
-
-### Type Checking
-
-Run TypeScript type checking:
-```bash
-npm run check
-```
+5. **Start the development server**
+   ```bash
+   npm run dev
+   ```
+   Both the frontend and API are served on `http://localhost:5000` (configurable via `PORT`).
 
 ## Available Scripts
 
 | Command | Description |
-|---------|-------------|
-| `npm run dev` | Start development server |
-| `npm run build` | Build for production |
-| `npm start` | Start production server |
-| `npm run check` | Run TypeScript type checking |
-| `npm run db:push` | Push database migrations |
+| --- | --- |
+| `npm run dev` | Start the Express + Vite development server on port `5000` |
+| `npm run build` | Build the client and bundle the server (`dist/`) |
+| `npm start` | Run the production server (`dist/index.cjs`) |
+| `npm run check` | Run TypeScript type checking (`tsc`) |
+| `npm run db:push` | Push the Drizzle schema to PostgreSQL |
 
 ## API Endpoints
 
-### Integration Solver
-- `POST /api/solve` - Solve an integral
-  - Body: `{ expression: string }`
-  - Response: `{ result: string, steps?: string[] }`
+All routes are defined in [`shared/routes.ts`](shared/routes.ts) and implemented in [`server/routes.ts`](server/routes.ts).
 
-### Authentication
-- `POST /api/auth/register` - Register a new user
-- `POST /api/auth/login` - Login user
-- `POST /api/auth/logout` - Logout user
-- `GET /api/auth/user` - Get current user
+### `POST /api/integrate`
+Evaluate a definite or indefinite integral and save the calculation to history.
 
-## Configuration Files
+Request body:
+```json
+{
+  "expression": "x^2 + sin(x)",
+  "variable": "x",
+  "type": "indefinite"
+}
+```
+For definite integrals, set `"type": "definite"` and include `"lowerBound"` and `"upperBound"` (strings, e.g., `"0"` and `"pi"`).
 
-- **vite.config.ts** - Vite bundler configuration with React and Cartographer plugins
-- **tailwind.config.ts** - Tailwind CSS theme and component customization
-- **tsconfig.json** - TypeScript compiler options
-- **drizzle.config.ts** - Database ORM configuration
+Response (`200 OK`):
+```json
+{
+  "result": "1/3*x^3-cos(x)",
+  "latex": "\\frac{1}{3}x^{3}-\\cos(x)",
+  "id": 1
+}
+```
 
-## Features in Development
+### `GET /api/history`
+Return up to the 50 most recent saved calculations ordered by `createdAt` descending.
 
-- [ ] Advanced integral solving algorithms
-- [ ] Step-by-step solution explanation
-- [ ] Solution history and saved expressions
-- [ ] Collaborative solving with real-time updates
-- [ ] Export solutions as PDF
-- [ ] Math formula editor with LaTeX support
+### `DELETE /api/history`
+Clear all saved calculations (`204 No Content`).
 
-## Demo
+## Roadmap
 
-Try the live demo: https://replit.com/@omkarsachinpawa/Integral-Solver
+- [ ] Step-by-step derivation breakdown
+- [ ] Interactive plot / shaded area visualization for definite integrals
+- [ ] Export solutions as LaTeX or PDF
+- [ ] User accounts and per-user saved history
+
+## Live Demo
+
+Try it on Replit: https://replit.com/@omkarsachinpawa/Integral-Solver
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Contributions are welcome!
 
 1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
+2. Create a feature branch (`git checkout -b feature/your-feature`)
+3. Commit your changes (`git commit -m "Add your feature"`)
+4. Push to your branch (`git push origin feature/your-feature`)
 5. Open a Pull Request
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.
 
 ## Author
 
-**Omkar Pawar** - [GitHub Profile](https://github.com/omkarpawar6-art)
-
-## Support
-
-If you have any questions or encounter issues, please:
-- Open an [issue](https://github.com/omkarpawar6-art/Integration-Solver-Web-App/issues)
-- Check the [demo](https://replit.com/@omkarsachinpawa/Integral-Solver) for reference
-
----
-
-Built with ❤️ by Omkar Pawar
+**Omkar Pawar** — [GitHub](https://github.com/omkarpawar6-art)
