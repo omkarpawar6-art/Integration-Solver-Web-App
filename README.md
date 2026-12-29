@@ -1,10 +1,23 @@
 # Integra — Integration Solver Web App
 
-A full-stack web application for solving **definite** and **indefinite** mathematical integrals using symbolic computation. Built with React, TypeScript, Express, Nerdamer, KaTeX, and PostgreSQL (Drizzle ORM).
+A full-stack web application for solving **definite** and **indefinite** mathematical integrals using symbolic computation. Built with React, TypeScript, Express, Nerdamer, KaTeX, and PostgreSQL (Drizzle ORM) — plus a zero-setup **standalone browser demo** (`docs/index.html`) that runs directly in your browser.
 
 ![Integra — Symbolic Integration Solver Preview](docs/preview.png)
 
-> *UI preview mockup illustrating an indefinite integral calculation in Integra. Try the live app on [Replit](https://replit.com/@omkarsachinpawa/Integral-Solver).*
+> *Try it directly in your browser using [`docs/index.html`](docs/index.html) (no server or database required), or run the full-stack app locally on `http://localhost:5000`.*
+
+## Browser Demo (No Server Required)
+
+You can run Integra immediately in any modern browser using the standalone client-side demo in [`docs/index.html`](docs/index.html):
+
+1. **Direct open:** Download or clone this repo and open `docs/index.html` in your browser.
+2. **Local HTTP server (optional):**
+   ```bash
+   python3 -m http.server 8080 --directory docs
+   ```
+   Then open `http://localhost:8080` in your browser.
+
+*(The browser demo computes integrals locally with Nerdamer, renders formulas with KaTeX, and saves history in `localStorage`. When enabled under **Settings → Pages** pointing to `main` → `/docs`, GitHub Pages serves it at `https://omkarpawar6-art.github.io/Integration-Solver-Web-App/`.)*
 
 ## Features
 
@@ -12,7 +25,7 @@ A full-stack web application for solving **definite** and **indefinite** mathema
 - **Symbolic Bounds Support** — Supports symbolic integration limits such as `pi` for definite integrals.
 - **Crisp Math Typesetting** — Renders results and history entries in LaTeX using [KaTeX](https://katex.org/).
 - **Quick Presets** — One-click starter expressions (`x^2`, `sin(x)`, `1/x`, `e^x`).
-- **Calculation History** — Stores the 50 most recent calculations in PostgreSQL with Drizzle ORM, with a confirmation dialog to clear history.
+- **Calculation History** — Stores the 50 most recent calculations in PostgreSQL with Drizzle ORM (or `localStorage` in the standalone browser demo), with a confirmation dialog to clear history.
 - **End-to-End Validation** — Shared Zod schemas and route definitions across frontend and backend (`shared/schema.ts` and `shared/routes.ts`).
 - **Modern Responsive UI** — Built with React, Tailwind CSS, Radix UI primitives, and Framer Motion animations.
 
@@ -42,12 +55,13 @@ Integration-Solver-Web-App/
 │   ├── routes.ts        # Shared API route definitions and Zod contracts
 │   └── schema.ts        # Drizzle PostgreSQL schema (calculations table)
 ├── docs/
+│   ├── index.html       # Standalone client-side browser demo
 │   └── preview.png      # Preview banner image
 └── script/
     └── build.ts         # Production build script
 ```
 
-## Getting Started
+## Full-Stack Local Setup
 
 ### Prerequisites
 
@@ -69,7 +83,7 @@ Integration-Solver-Web-App/
    ```
 
 3. **Configure environment variables**
-   Set `DATABASE_URL` to your PostgreSQL connection string (for example, in a `.env` file loaded into your environment):
+   Set `DATABASE_URL` to your PostgreSQL connection string:
    ```bash
    export DATABASE_URL="postgresql://user:password@localhost:5432/integral_solver"
    ```
@@ -133,10 +147,6 @@ Clear all saved calculations (`204 No Content`).
 - [ ] Interactive plot / shaded area visualization for definite integrals
 - [ ] Export solutions as LaTeX or PDF
 - [ ] User accounts and per-user saved history
-
-## Live Demo
-
-Try it on Replit: https://replit.com/@omkarsachinpawa/Integral-Solver
 
 ## Contributing
 

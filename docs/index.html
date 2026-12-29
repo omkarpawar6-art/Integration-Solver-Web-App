@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Integra — Symbolic Integration Solver</title>
+    <meta name="description" content="Solve definite and indefinite integrals directly in your browser using symbolic math (Nerdamer) and KaTeX rendering." />
+    <meta property="og:title" content="Integra — Symbolic Integration Solver" />
+    <meta property="og:description" content="Solve definite and indefinite integrals directly in your browser using Nerdamer and KaTeX." />
+    <meta property="og:image" content="preview.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.27/dist/katex.min.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.27/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/nerdamer@1.1.13/all.min.js"></script>
+
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --border: #e2e8f0;
+        --border-subtle: #f1f5f9;
+        --text: #0f172a;
+        --text-secondary: #64748b;
+        --text-muted: #94a3b8;
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --primary-soft: #eff6ff;
+        --primary-ring: rgba(37, 99, 235, 0.12);
+        --danger: #dc2626;
+        --danger-soft: #fef2f2;
+        --success: #16a34a;
+        --radius: 16px;
+        --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        font-family: var(--font-sans);
+        background: var(--bg);
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .app {
+        min-height: 100vh;
+        display: flex;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        width: 260px;
+        flex-shrink: 0;
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 40px;
+      }
+
+      .brand-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-family: Georgia, "Times New Roman", serif;
+        font-style: italic;
+        font-weight: 700;
+        font-size: 24px;
+        box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+      }
+
+      .brand-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0;
+        line-height: 1.2;
+      }
+
+      .brand-subtitle {
+        font-size: 12px;
+        color: var(--text-secondary);
+        font-weight: 500;
+        margin: 2px 0 0;
+      }
+
+      .nav {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1;
+      }
+
+      .nav-btn {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-secondary);
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: left;
+        transition: background 0.15s, color 0.15s, border-color 0.15s;
+      }
+
+      .nav-btn:hover {
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      .nav-btn.active {
+        background: var(--primary-soft);
+        color: var(--primary);
+        border-color: #dbeafe;
+      }
+
+      .nav-icon {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+
+      .nav-badge {
+        margin-left: auto;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #dbeafe;
+        color: var(--primary);
+      }
+
+      .sidebar-footer {
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .info-box {
+        background: var(--bg);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        padding: 14px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--text-secondary);
+      }
+
+      .info-box strong {
+        display: block;
+        color: #334155;
+        margin-bottom: 4px;
+      }
+
+      /* Main */
+      .main {
+        flex: 1;
+        overflow-y: auto;
+        padding: 48px 40px;
+      }
+
+      .container {
+        max-width: 980px;
+        margin: 0 auto;
+      }
+
+      .page-header {
+        margin-bottom: 36px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .page-header h2 {
+        margin: 0 0 8px;
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .page-header p {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 17px;
+      }
+
+      .mode-pill {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--primary);
+        background: var(--primary-soft);
+        border: 1px solid #dbeafe;
+        padding: 6px 12px;
+        border-radius: 999px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px;
+        align-items: start;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+      }
+
+      .card-pad {
+        padding: 28px;
+      }
+
+      .field {
+        margin-bottom: 22px;
+      }
+
+      .label {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-secondary);
+        margin-bottom: 8px;
+      }
+
+      .type-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .type-option {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 16px 12px;
+        border-radius: 12px;
+        border: 2px solid var(--border-subtle);
+        background: var(--surface);
+        cursor: pointer;
+        transition: all 0.15s;
+        font-family: inherit;
+      }
+
+      .type-option:hover {
+        background: var(--bg);
+      }
+
+      .type-option.active {
+        border-color: var(--primary);
+        background: var(--primary-soft);
+        box-shadow: 0 0 0 4px var(--primary-ring);
+      }
+
+      .type-option strong {
+        font-size: 15px;
+        color: var(--text);
+      }
+
+      .type-option span {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .input-wrap {
+        position: relative;
+      }
+
+      .input {
+        width: 100%;
+        height: 52px;
+        padding: 0 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--text);
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+      }
+
+      .input:focus {
+        border-color: var(--primary);
+        background: var(--surface);
+        box-shadow: 0 0 0 4px var(--primary-ring);
+      }
+
+      .input-expr {
+        padding-right: 64px;
+      }
+
+      .input-hint {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-family: Georgia, "Times New Roman", serif;
+        font-style: italic;
+        font-size: 18px;
+        pointer-events: none;
+      }
+
+      .input-var {
+        width: 96px;
+        height: 46px;
+        text-align: center;
+      }
+
+      .bounds-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .btn-primary {
+        width: 100%;
+        height: 52px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(90deg, #2563eb, #1d4ed8);
+        color: #fff;
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+        transition: transform 0.1s, filter 0.15s;
+      }
+
+      .btn-primary:hover {
+        filter: brightness(1.05);
+      }
+
+      .btn-primary:active {
+        transform: scale(0.99);
+      }
+
+      .btn-ghost {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: #475569;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 7px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.15s;
+      }
+
+      .btn-ghost:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+      }
+
+      .btn-danger {
+        border: 1px solid #fecaca;
+        background: var(--surface);
+        color: var(--danger);
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 500;
+        padding: 9px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-danger:hover {
+        background: var(--danger);
+        border-color: var(--danger);
+        color: #fff;
+      }
+
+      .error-box {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: var(--danger-soft);
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        font-size: 13px;
+        display: none;
+      }
+
+      .error-box.visible {
+        display: block;
+      }
+
+      /* Result Card */
+      .result-card {
+        overflow: hidden;
+        border: 2px solid #dbeafe;
+      }
+
+      .result-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 22px;
+        background: var(--primary-soft);
+        border-bottom: 1px solid #dbeafe;
+      }
+
+      .result-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--primary);
+        font-weight: 600;
+        font-size: 15px;
+      }
+
+      .result-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .result-body {
+        min-height: 210px;
+        padding: 36px 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        overflow-x: auto;
+      }
+
+      .math-output {
+        font-size: 26px;
+        color: var(--text);
+        text-align: center;
+      }
+
+      .raw-output {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--text-secondary);
+        background: var(--bg);
+        border: 1px solid var(--border-subtle);
+        padding: 6px 12px;
+        border-radius: 8px;
+      }
+
+      .result-footer {
+        padding: 14px 22px;
+        background: var(--bg);
+        border-top: 1px solid var(--border-subtle);
+        text-align: center;
+        font-size: 13px;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      /* Empty Card */
+      .empty-card {
+        min-height: 380px;
+        border: 2px dashed var(--border);
+        border-radius: var(--radius);
+        background: rgba(248, 250, 252, 0.7);
+        padding: 36px 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .empty-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 18px;
+        color: #94a3b8;
+        font-family: Georgia, serif;
+        font-style: italic;
+        font-size: 36px;
+      }
+
+      .empty-card h3 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        color: #334155;
+      }
+
+      .empty-card p {
+        margin: 0 0 24px;
+        max-width: 280px;
+        font-size: 14px;
+        color: var(--text-secondary);
+        line-height: 1.5;
+      }
+
+      .presets {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 100%;
+        max-width: 320px;
+      }
+
+      .preset-btn {
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: #475569;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .preset-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--primary-soft);
+      }
+
+      /* History */
+      .history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .history-item {
+        padding: 20px 24px;
+      }
+
+      .history-meta {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        margin-bottom: 12px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .history-type {
+        color: var(--primary);
+      }
+
+      .history-type.definite {
+        color: #4f46e5;
+      }
+
+      .history-eq {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .eq-pill {
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: var(--bg);
+        border: 1px solid var(--border-subtle);
+        font-size: 18px;
+      }
+
+      .eq-result {
+        background: var(--primary-soft);
+        border-color: #dbeafe;
+        font-weight: 600;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      /* Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 50;
+      }
+
+      .modal {
+        width: 100%;
+        max-width: 420px;
+        background: var(--surface);
+        border-radius: var(--radius);
+        padding: 24px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+      }
+
+      .modal h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+
+      .modal p {
+        margin: 0 0 20px;
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      @media (max-width: 900px) {
+        .app {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+          border-right: none;
+          border-bottom: 1px solid var(--border);
+          padding: 16px 20px;
+        }
+        .brand {
+          margin-bottom: 16px;
+        }
+        .nav {
+          flex-direction: row;
+        }
+        .sidebar-footer {
+          display: none;
+        }
+        .main {
+          padding: 28px 18px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-icon">∫</div>
+          <div>
+            <h1 class="brand-title">Integra</h1>
+            <p class="brand-subtitle">Symbolic Solver</p>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button type="button" class="nav-btn active" data-tab="calculator">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/></svg>
+            Calculator
+          </button>
+          <button type="button" class="nav-btn" data-tab="history">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+            History
+            <span class="nav-badge hidden" id="history-count">0</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="info-box">
+            <strong>Browser-Only Demo</strong>
+            Runs 100% locally in your browser using Nerdamer and KaTeX. Your last 50 calculations are saved in <code>localStorage</code>.
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="container">
+          <!-- Calculator View -->
+          <section id="view-calculator">
+            <header class="page-header">
+              <div>
+                <h2>Integral Calculator</h2>
+                <p>Solve definite and indefinite integrals with symbolic precision.</p>
+              </div>
+              <span class="mode-pill">Local Browser Demo</span>
+            </header>
+
+            <div class="grid">
+              <div class="card card-pad">
+                <form id="calc-form" novalidate>
+                  <div class="field">
+                    <span class="label">Calculation Type</span>
+                    <div class="type-grid">
+                      <button type="button" class="type-option active" data-type="indefinite">
+                        <strong>Indefinite</strong>
+                        <span>Find antiderivative</span>
+                      </button>
+                      <button type="button" class="type-option" data-type="definite">
+                        <strong>Definite</strong>
+                        <span>Compute area</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label class="label" for="expression">Expression</label>
+                    <div class="input-wrap">
+                      <input id="expression" class="input input-expr" type="text" placeholder="e.g. x^2 + sin(x)" autocomplete="off" />
+                      <span class="input-hint" id="expr-hint">f(x)</span>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label class="label" for="variable">Variable</label>
+                    <input id="variable" class="input input-var" type="text" value="x" maxlength="10" autocomplete="off" />
+                  </div>
+
+                  <div class="field hidden" id="bounds-field">
+                    <div class="bounds-grid">
+                      <div>
+                        <label class="label" for="lower-bound">Lower Bound</label>
+                        <input id="lower-bound" class="input" type="text" placeholder="0" autocomplete="off" />
+                      </div>
+                      <div>
+                        <label class="label" for="upper-bound">Upper Bound</label>
+                        <input id="upper-bound" class="input" type="text" placeholder="pi" autocomplete="off" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn-primary">Calculate →</button>
+                  <div id="error-box" class="error-box" role="alert"></div>
+                </form>
+              </div>
+
+              <div>
+                <div id="empty-state" class="empty-card">
+                  <div class="empty-icon">∫</div>
+                  <h3>Ready to Calculate</h3>
+                  <p>Enter an expression on the left or pick a starter integral to compute its symbolic solution.</p>
+                  <div class="presets">
+                    <button type="button" class="preset-btn" data-preset="x^2">∫ x^2 dx</button>
+                    <button type="button" class="preset-btn" data-preset="sin(x)">∫ sin(x) dx</button>
+                    <button type="button" class="preset-btn" data-preset="1/x">∫ 1/x dx</button>
+                    <button type="button" class="preset-btn" data-preset="e^x">∫ e^x dx</button>
+                  </div>
+                </div>
+
+                <div id="result-card" class="card result-card hidden">
+                  <div class="result-header">
+                    <div class="result-title">✦ Result</div>
+                    <div class="result-actions">
+                      <button type="button" class="btn-ghost" id="copy-btn">Copy</button>
+                      <button type="button" class="btn-ghost" id="reset-btn">New</button>
+                    </div>
+                  </div>
+                  <div class="result-body">
+                    <div id="result-math" class="math-output"></div>
+                    <div id="result-raw" class="raw-output"></div>
+                  </div>
+                  <div class="result-footer">
+                    <span style="color: var(--success);">✓</span>
+                    Calculated locally in your browser using symbolic integration.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- History View -->
+          <section id="view-history" class="hidden">
+            <header class="page-header">
+              <div>
+                <h2>Calculation History</h2>
+                <p>Review your past integration problems stored locally in this browser.</p>
+              </div>
+              <button type="button" class="btn-danger hidden" id="clear-history-btn">Clear History</button>
+            </header>
+
+            <div id="history-empty" class="empty-card">
+              <div class="empty-icon" style="font-style: normal; font-size: 28px;">↺</div>
+              <h3>No calculations yet</h3>
+              <p>Calculations you solve in the Calculator will appear here automatically.</p>
+            </div>
+
+            <div id="history-list" class="history-list"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- Clear confirmation modal -->
+    <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal">
+        <h3 id="modal-title">Clear calculation history?</h3>
+        <p>This permanently deletes all saved calculations from this browser's local storage.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="cancel-clear-btn">Cancel</button>
+          <button type="button" class="btn-danger" id="confirm-clear-btn">Yes, clear history</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = "integra_calc_history_v1";
+        let calcType = "indefinite";
+        let currentResult = "";
+
+        const navBtns = document.querySelectorAll(".nav-btn");
+        const viewCalc = document.getElementById("view-calculator");
+        const viewHistory = document.getElementById("view-history");
+        const typeBtns = document.querySelectorAll(".type-option");
+        const boundsField = document.getElementById("bounds-field");
+        const exprInput = document.getElementById("expression");
+        const varInput = document.getElementById("variable");
+        const lowerInput = document.getElementById("lower-bound");
+        const upperInput = document.getElementById("upper-bound");
+        const exprHint = document.getElementById("expr-hint");
+        const form = document.getElementById("calc-form");
+        const errorBox = document.getElementById("error-box");
+        const emptyState = document.getElementById("empty-state");
+        const resultCard = document.getElementById("result-card");
+        const resultMath = document.getElementById("result-math");
+        const resultRaw = document.getElementById("result-raw");
+        const copyBtn = document.getElementById("copy-btn");
+        const resetBtn = document.getElementById("reset-btn");
+        const historyCount = document.getElementById("history-count");
+        const historyList = document.getElementById("history-list");
+        const historyEmpty = document.getElementById("history-empty");
+        const clearBtn = document.getElementById("clear-history-btn");
+        const confirmModal = document.getElementById("confirm-modal");
+        const cancelClearBtn = document.getElementById("cancel-clear-btn");
+        const confirmClearBtn = document.getElementById("confirm-clear-btn");
+
+        function loadHistory() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : [];
+          } catch {
+            return [];
+          }
+        }
+
+        function saveHistory(items) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 50)));
+          } catch {
+            // Ignore storage quota errors
+          }
+          updateBadge(items.length);
+        }
+
+        function updateBadge(count) {
+          historyCount.textContent = String(Math.min(count, 50));
+          historyCount.classList.toggle("hidden", count === 0);
+        }
+
+        function renderLatex(el, latex, displayMode) {
+          if (window.katex) {
+            try {
+              window.katex.render(latex, el, {
+                throwOnError: false,
+                displayMode: !!displayMode,
+                strict: false,
+              });
+              return;
+            } catch {
+              // Fall back to plain text
+            }
+          }
+          el.textContent = latex;
+        }
+
+        function showError(msg) {
+          errorBox.textContent = msg;
+          errorBox.classList.add("visible");
+        }
+
+        function clearError() {
+          errorBox.textContent = "";
+          errorBox.classList.remove("visible");
+        }
+
+        function renderHistory() {
+          const items = loadHistory();
+          updateBadge(items.length);
+          historyList.innerHTML = "";
+          const isEmpty = items.length === 0;
+          historyEmpty.classList.toggle("hidden", !isEmpty);
+          clearBtn.classList.toggle("hidden", isEmpty);
+
+          items.forEach((item) => {
+            const card = document.createElement("div");
+            card.className = "card history-item";
+
+            const meta = document.createElement("div");
+            meta.className = "history-meta";
+            const typeSpan = document.createElement("span");
+            typeSpan.className = "history-type " + (item.type === "definite" ? "definite" : "");
+            typeSpan.textContent = item.type + " integral";
+            const dot = document.createElement("span");
+            dot.textContent = "•";
+            const time = document.createElement("span");
+            time.textContent = new Date(item.createdAt).toLocaleString();
+            meta.append(typeSpan, dot, time);
+
+            const eq = document.createElement("div");
+            eq.className = "history-eq";
+
+            const left = document.createElement("div");
+            left.className = "eq-pill";
+            const boundsTex = item.type === "definite" ? `_{${item.lowerBound}}^{${item.upperBound}}` : "";
+            renderLatex(left, `\\int${boundsTex} ${item.expression} \\, d${item.variable}`, false);
+
+            const arrow = document.createElement("span");
+            arrow.style.color = "#94a3b8";
+            arrow.textContent = "→";
+
+            const right = document.createElement("div");
+            right.className = "eq-pill eq-result";
+            renderLatex(right, item.latex || item.result, false);
+
+            eq.append(left, arrow, right);
+            card.append(meta, eq);
+            historyList.appendChild(card);
+          });
+        }
+
+        navBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tab = btn.dataset.tab;
+            navBtns.forEach((b) => b.classList.toggle("active", b === btn));
+            viewCalc.classList.toggle("hidden", tab !== "calculator");
+            viewHistory.classList.toggle("hidden", tab !== "history");
+            if (tab === "history") renderHistory();
+          });
+        });
+
+        typeBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            calcType = btn.dataset.type;
+            typeBtns.forEach((b) => b.classList.toggle("active", b === btn));
+            boundsField.classList.toggle("hidden", calcType !== "definite");
+            clearError();
+          });
+        });
+
+        varInput.addEventListener("input", () => {
+          const v = varInput.value.trim() || "x";
+          exprHint.textContent = `f(${v})`;
+        });
+
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            exprInput.value = btn.dataset.preset;
+            clearError();
+            exprInput.focus();
+          });
+        });
+
+        resetBtn.addEventListener("click", () => {
+          form.reset();
+          varInput.value = "x";
+          exprHint.textContent = "f(x)";
+          calcType = "indefinite";
+          typeBtns.forEach((b) => b.classList.toggle("active", b.dataset.type === "indefinite"));
+          boundsField.classList.add("hidden");
+          resultCard.classList.add("hidden");
+          emptyState.classList.remove("hidden");
+          clearError();
+        });
+
+        copyBtn.addEventListener("click", async () => {
+          if (!currentResult) return;
+          try {
+            await navigator.clipboard.writeText(currentResult);
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => (copyBtn.textContent = "Copy"), 1400);
+          } catch {
+            copyBtn.textContent = "Copy failed";
+            setTimeout(() => (copyBtn.textContent = "Copy"), 1400);
+          }
+        });
+
+        clearBtn.addEventListener("click", () => confirmModal.classList.remove("hidden"));
+        cancelClearBtn.addEventListener("click", () => confirmModal.classList.add("hidden"));
+        confirmClearBtn.addEventListener("click", () => {
+          saveHistory([]);
+          confirmModal.classList.add("hidden");
+          renderHistory();
+        });
+
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          clearError();
+
+          const expression = exprInput.value.trim();
+          const variable = varInput.value.trim() || "x";
+          const lowerBound = lowerInput.value.trim();
+          const upperBound = upperInput.value.trim();
+
+          if (!expression) {
+            showError("Please enter a mathematical expression to integrate.");
+            return;
+          }
+          if (calcType === "definite" && (!lowerBound || !upperBound)) {
+            showError("Please provide both lower and upper bounds for definite integrals.");
+            return;
+          }
+          if (!window.nerdamer) {
+            showError("The symbolic math engine (Nerdamer) failed to load. Check your internet connection and reload the page.");
+            return;
+          }
+
+          try {
+            let result;
+            let latex;
+            if (calcType === "indefinite") {
+              const integrated = window.nerdamer(`integrate(${expression}, ${variable})`);
+              result = integrated.toString();
+              latex = integrated.toTeX();
+            } else {
+              const integrated = window.nerdamer(`defint(${expression}, ${lowerBound}, ${upperBound}, ${variable})`);
+              result = integrated.text();
+              latex = integrated.toTeX();
+            }
+
+            currentResult = result;
+            renderLatex(resultMath, latex, true);
+            resultRaw.textContent = result;
+            emptyState.classList.add("hidden");
+            resultCard.classList.remove("hidden");
+
+            const items = loadHistory();
+            items.unshift({
+              id: Date.now(),
+              expression,
+              variable,
+              type: calcType,
+              lowerBound: calcType === "definite" ? lowerBound : null,
+              upperBound: calcType === "definite" ? upperBound : null,
+              result,
+              latex,
+              createdAt: new Date().toISOString(),
+            });
+            saveHistory(items);
+          } catch (err) {
+            showError(`Math Error: ${err && err.message ? err.message : "Could not compute integral."}`);
+          }
+        });
+
+        updateBadge(loadHistory().length);
+      })();
+    </script>
+  </body>
+</html>
